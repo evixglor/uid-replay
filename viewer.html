@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>UID Replay · Bittensor metagraph comparison</title>
+<style>
+:root{--ink:#172038;--muted:#526079;--paper:#f8f9fc;--rule:#d8deea;--violet:#5031c2;--pale:#e7e2ff;--teal:#01765f;--mono:'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 'Segoe UI',system-ui,sans-serif}
+main{width:min(1190px,93%);margin:auto}header,.line,.group,.stats,.key{display:flex;align-items:center;gap:12px}
+header,.line{justify-content:space-between}header{height:74px;border-bottom:1px solid var(--rule)}
+.brand{font-size:23px;font-weight:720;letter-spacing:-.8px}.brand svg{width:38px;height:38px}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,3.8vw,52px);line-height:1.04;letter-spacing:-2px;font-weight:680}
+h2{font-size:21px;letter-spacing:-.65px}button,input{font:inherit;color:inherit}button{background:white;border:1px solid var(--rule);border-radius:8px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}button:hover:not(:disabled){border-color:var(--violet)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ee8113;outline-offset:3px}
+#download{padding:9px 14px;font-size:14px;font-weight:600}#download span{margin-right:7px}
+.subtle,.note,footer{font-size:14px;color:var(--muted)}.mini{letter-spacing:1.6px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.top{margin:25px 0 23px}.top .mini{margin-bottom:9px}.top .note{margin-top:11px}.range{font:600 clamp(13px,1.36vw,17px)/1.7 var(--mono);letter-spacing:-.4px}
+.range i{font-style:normal;color:var(--violet)}.range div{margin-bottom:5px;text-align:right;font-family:'Segoe UI',system-ui,sans-serif}
+.stats{border:1px solid var(--rule);background:#fff;border-radius:13px;gap:0;align-items:stretch}
+.stat{padding:18px 24px;flex:1}.stat+.stat{border-left:1px solid var(--rule)}
+.stat strong{font-size:31px;letter-spacing:-1px;line-height:1.05;font-weight:680;font-variant-numeric:tabular-nums;margin-right:8px}
+.stat p{font-size:13px;font-weight:580;color:var(--muted);margin-top:5px}
+.focus{color:var(--violet)}#safe{color:var(--teal)}
+.layout{display:grid;grid-template-columns:1.16fr 1fr;gap:24px;margin-top:22px;align-items:start}
+.panel{padding:23px 24px;background:white;border-radius:13px;border:1px solid var(--rule);min-width:0}
+#filters{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0 17px}
+#filters button{padding:6px 12px;font-size:13px;font-weight:600}
+#filters [aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+#grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;max-height:520px;overflow:auto;padding:3px}
+.slot{font:500 11px/1 var(--mono);position:relative;padding:0;border-radius:4px;height:25px;border:1px solid transparent;letter-spacing:-.5px}
+.keep{background:#e2f3ed;color:#085341}.reset{background:#ddd5ff;color:#4020a2}.hold{background:#fff0c8;color:#854c00}
+.drop{background:#f6dce4;color:#86273b;text-decoration:line-through}.initialize{background:#d9ecff;color:#004984}
+.slot.moved:before{content:'';position:absolute;top:1px;right:1px;width:5px;height:5px;border-radius:50%;background:#4923af}
+.slot.dim{opacity:.21}.slot[aria-pressed=true]{color:white;background:#4923af;outline:2px solid #4923af;outline-offset:1px}
+.slot.moved[aria-pressed=true]:before{background:white}.slot:hover{opacity:1}.slot:focus-visible{z-index:1;outline:2px solid #e78320;outline-offset:1px}
+.legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend b{width:7px;height:7px;background:#4923af;border-radius:50%}
+#lookup{width:78px;border:1px solid var(--rule);border-radius:6px;font:14px var(--mono);padding:6px}
+#status{font-size:13px;text-transform:uppercase;font-weight:700;letter-spacing:1px;padding:5px 11px;border-radius:6px}
+#inspector h2{font-size:29px;letter-spacing:-1px}.why{margin:17px 0 20px;font-size:17px;font-weight:580;line-height:1.4;min-height:44px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;table-layout:fixed}td,th{padding:12px 3px;border-bottom:1px solid var(--rule);vertical-align:middle}
+td{font:13px var(--mono);letter-spacing:-.25px;word-break:break-all}th{font-weight:550;color:var(--muted);line-height:1.25}thead th{font-size:12px}
+th:first-child{width:30%}.key{margin-top:18px;gap:8px;flex-wrap:wrap}.key button{font-size:13px;color:var(--violet);font-weight:600;padding:7px 10px}
+.explain{padding:16px 18px;background:#f1effe;border-radius:10px;margin-top:20px;font-size:14px;line-height:1.5}.explain strong{display:block;color:#4422a3;margin-bottom:5px}
+#reason{margin-top:15px;font-size:12px;overflow-wrap:anywhere}code{font:13px var(--mono)}
+details{padding:16px 0;border-top:1px solid var(--rule);margin-top:20px}summary{cursor:pointer;font-weight:600}details p{max-width:84ch;color:var(--muted);padding-top:12px}
+details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--muted)}footer{padding:15px 0 28px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(min-width:1000px){#inspector{position:sticky;top:15px}}
+@media(max-width:980px){.layout{grid-template-columns:1fr;gap:15px}.stat{padding:13px 15px}.range{white-space:nowrap}main{max-width:750px}.slot{height:28px;font-size:12px}#grid{max-height:365px}}
+@media(max-width:650px){header{height:65px}.top{align-items:start;gap:14px;flex-direction:column}.range div{display:none}.stat{flex:0 0 50%;padding:13px 14px}.stats{flex-wrap:wrap}.stat strong{font-size:26px}.stat p{font-size:12px}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--rule)}.panel{padding:16px 13px}.layout{margin-top:14px}#grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;max-height:275px}.slot{height:30px;font-size:12px}.brand{font-size:20px}.brand svg{height:33px;width:33px}.group{gap:7px}.subtle,#download{font-size:13px}#download{padding:8px}#filters button{padding:6px 9px}#filters{margin:12px 0}.desktop{display:none}.why{font-size:16px;min-height:0}td,th{font-size:12px}h2{font-size:18px}.legend{gap:11px}}
+.demo:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='352' height='180'%3E%3Ctext x='176' y='90' text-anchor='middle' fill='%235531aa' fill-opacity='.087' font-family='Arial' font-weight='700' font-size='21' transform='rotate(-22 176 90)'%3EEVIXGLOR %2F PREVIEW%3C/text%3E%3C/svg%3E")}
+.demo:before{content:"EVIXGLOR   /   PREVIEW";font:600 10px 'Segoe UI',sans-serif;letter-spacing:1px;color:white;background:#211e48d9;padding:5px 10px;position:fixed;bottom:8px;right:8px;border-radius:20px;pointer-events:none;z-index:6}
+@media(min-width:981px){#grid.large{grid-template-columns:repeat(12,minmax(0,1fr))}}
+</style></head>
+<body>
+<main>
+<header>
+<div class="group brand"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#5031c2"/><path d="M10 10v11a10 10 0 0 0 20 0v-3M25 22l5-5 5 5" stroke="white" stroke-width="3"/><circle cx="20" cy="12" r="4" fill="#a5f2ca"/></svg>UID Replay</div>
+<div class="group"><span class="subtle desktop">Read-only · Offline report</span><button id="download"><span aria-hidden="true">↓</span>Export CSV</button></div>
+</header>
+<section class="top line">
+<div><div class="mini" id="network"></div><h1>Can this score carry over?</h1>
+<p class="note">Compare registration records before reusing a validator’s score vector.</p></div>
+<div class="range"><div class="mini">Block range</div><span id="from"></span> <i>→</i> <span id="to"></span></div>
+</section>
+<div class="stats">
+<div class="stat"><strong id="slots"></strong><p>UIDs in both snapshots</p></div>
+<div class="stat"><strong id="safe"></strong><p>Matching registrations</p></div>
+<div class="stat"><strong class="focus" id="blocked"></strong><p>Scores unsafe to copy by UID</p></div>
+<div class="stat"><strong id="moves"></strong><p>Keys found at a new UID</p></div>
+</div>
+<div class="layout">
+<section class="panel">
+<div class="line"><h2>Registration map</h2><label class="group subtle">Find UID <input id="lookup" type="number" step="1" min="0"></label></div>
+<div id="filters" aria-label="Highlight UIDs"></div>
+<div id="grid" aria-label="UIDs in numerical order"></div>
+<div class="legend" id="legend"></div>
+<p class="note" id="empty" role="status"></p>
+</section>
+<section class="panel" id="inspector" aria-live="polite">
+<div class="line"><h2 id="uid"></h2><span id="status"></span></div>
+<p id="story" class="why"></p>
+<table><thead><tr><th scope="col">Record</th><th scope="col">Earlier block</th><th scope="col">Later block</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<div class="key" id="trace"></div>
+<div class="explain"><strong id="decision"></strong><span id="detail"></span></div>
+<div id="reason" class="subtle"></div>
+</section>
+</div>
+<details><summary>Method and source blocks</summary>
+<p>Keep a score only when network identity, UID, hotkey and positive registration block match. Unknown identity or missing registration evidence blocks reuse. The dot shows a key seen elsewhere in the earlier snapshot. The tool does not move its score.</p>
+<p>The comparison covers two endpoints. It cannot count every change in between, identify key owners or tell whether anyone actually reused a score. Hotkeys appear as SHA-256 fingerprints of their raw bytes. Displayed prefixes are shortened. Full fingerprints are in the CSV.</p>
+<pre id="audit"></pre>
+</details>
+<footer><span>UID Replay · evixglor</span><span>No network requests or chain writes</span></footer>
+</main>
+<script>
+'use strict'
+const data=/*REPORT*/null
+if(!data){document.querySelector('main').textContent='Template only. Run python uid_replay.py --html report.html to embed a comparison.'}
+else{
+ const $=id=>document.getElementById(id)
+ const put=(id,t)=>{$(id).textContent=t}
+ const fmt=n=>n==null?'—':Number(n).toLocaleString('en-US')
+ const el=(tag,txt,cls='')=>{const x=document.createElement(tag);x.textContent=txt;x.className=cls;return x}
+ const list=data.decisions
+ if(location.pathname.endsWith('/index.html')||location.pathname.endsWith('/'))document.body.classList.add('demo')
+ if(list.length>1000)$('grid').classList.add('large')
+ const moved=r=>r.prior_uid_of_new_key!=null&&r.prior_uid_of_new_key!==r.uid
+ const link=(u,t)=>{const a=el('button',t);a.onclick=()=>{highlight('All',u);buttons[u].focus()};$('trace').append(a)}
+ const text={
+   same_slot_key_registration:['The hotkey and its registration block match at both endpoints.','Keep the prior score','The same registration occupies the slot. Apply your own policy for score decay across the gap.'],
+   key_changed:['A different hotkey occupies this UID at the later block.','Reset this slot','Copying scores by position would assign the earlier key’s score to a different key. Initialize a fresh score instead.'],
+   registration_changed:['The hotkey matches, but its registration block changed.','Reset this slot','A hotkey-only check would miss this change. Treat the new registration as a fresh start.'],
+   network_changed:['The subnet registration changed between the two blocks.','Start with fresh state','This netuid now represents a different subnet registration. Do not copy the previous score vector.'],
+   network_unknown:['Subnet continuity cannot be established.','Hold for review','Capture both network registration blocks and compare matching incarnation metadata.'],
+   registration_unknown:['At least one registration block is missing or zero.','Hold for review','A matching hotkey alone cannot rule out a new registration. Re-fetch the missing data.'],
+   added:['This position did not exist in the earlier snapshot.','Initialize a new score','The subnet grew. No earlier positional score is available.'],
+   retired:['This position is absent from the later snapshot.','Drop this slot','The new score vector has fewer slots. The earlier value must not be copied.']
+ }
+ const filters={All:()=>true,Blocked:r=>['reset','hold'].includes(r.action),Moved:moved,Keep:r=>r.action==='keep'}
+ if(data.counts.hold)filters.Hold=r=>r.action==='hold'
+ if(data.counts.drop+data.counts.initialize)filters.Resize=r=>['drop','initialize'].includes(r.action)
+ const lines=Object.entries(filters)
+ const live=lines.map(([name,fn])=>[name,fn,list.filter(fn)]).filter(x=>x[2].length)
+ const finney=data.genesis==='0x2f0555cc76fc2840a25a6ea3b9637146806f1f44b090c175ffde2a7e5ab36c03'
+ put('network',(finney?'Bittensor Finney':'Custom snapshot')+'   /   Subnet '+data.netuid)
+ put('from',fmt(data.before.height));put('to',fmt(data.after.height))
+ put('slots',fmt(data.overlap));put('safe',fmt(data.counts.keep));put('blocked',fmt(data.blocked_carries));put('moves',fmt(data.moved_keys))
+ put('audit',JSON.stringify({before:data.before,after:data.after},null,2))
+ $('lookup').max=list.length-1
+ const buttons=list.map((r,i)=>{
+   const button=el('button',i,'slot '+r.action+(moved(r)?' moved':''))
+   button.setAttribute('aria-label','UID '+i+', '+r.action+(moved(r)?', seen at '+r.prior_uid_of_new_key:''))
+   button.onclick=()=>highlight(active,i)
+   button.onkeydown=e=>{
+     const cols=getComputedStyle($('grid')).gridTemplateColumns.split(' ').length
+     const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols}[e.key]
+     if(offset===undefined)return
+     e.preventDefault()
+     const j=Math.max(0,Math.min(list.length-1,i+offset))
+     highlight(active,j);buttons[j].focus()
+   }
+   $('grid').append(button);return button
+ })
+ const filterButtons=live.map(([name,fn,items])=>{
+   const b=el('button',name+' '+items.length);b.onclick=()=>highlight(name,items[0].uid)
+   $('filters').append(b);return b
+ })
+ for(const [k,v] of Object.entries(data.counts)){
+   if(!v)continue
+   const sp=el('span',k[0].toUpperCase()+k.slice(1));sp.prepend(el('i','',k));$('legend').append(sp)
+ }
+ if(data.moved_keys){const sp=el('span','Key moved here');sp.prepend(el('b',''));$('legend').append(sp)}
+ let active='All'
+ const row=(name,a,b)=>{
+   const tr=el('tr',''),head=el('th',name)
+   head.scope='row';tr.append(head,el('td',a),el('td',b));$('rows').append(tr)
+ }
+ function highlight(name,i){
+   const r=list[i]
+   if(!r)return
+   active=filters[name](r)?name:'All'
+   filterButtons.forEach((b,j)=>b.setAttribute('aria-pressed',String(live[j][0]===active)))
+   buttons.forEach((b,j)=>{
+    b.classList.toggle('dim',!filters[active](list[j]));b.setAttribute('aria-pressed',String(j===i));b.tabIndex=j===i?0:-1
+   })
+   const cell=buttons[i],box=$('grid'),bounds=box.getBoundingClientRect(),at=cell.getBoundingClientRect()
+   if(at.top<bounds.top+2||at.bottom>bounds.bottom-2)box.scrollTop+=at.top-bounds.top-box.clientHeight/2
+   $('lookup').value=i;put('empty','');put('uid','UID '+i);put('status',r.action);$('status').className=r.action
+   const [why,doThis,detail]=text[r.reason];put('story',why);put('decision',doThis);put('detail',detail)
+   $('rows').replaceChildren()
+   const short=k=>k?k.slice(0,10)+'…':'—'
+   row('Key hash',short(r.old_key),short(r.new_key))
+   row('Registered',fmt(r.old_registration),fmt(r.new_registration))
+   row('Subnet start',fmt(data.before.network_registered_at),fmt(data.after.network_registered_at))
+   if(data.before.incarnation!=null||data.after.incarnation!=null)row('Incarnation',fmt(data.before.incarnation),fmt(data.after.incarnation))
+   $('trace').replaceChildren()
+   if(moved(r))link(r.prior_uid_of_new_key,'Incoming key was at UID '+r.prior_uid_of_new_key+' ↗')
+   if(r.next_uid_of_old_key!=null&&r.next_uid_of_old_key!==i)link(r.next_uid_of_old_key,'Old key now at UID '+r.next_uid_of_old_key+' ↗')
+   put('reason','Decision code · '+r.reason)
+ }
+ $('lookup').onchange=e=>{
+   const n=e.target.valueAsNumber
+   if(Number.isInteger(n)&&list[n])highlight('All',n)
+   else put('empty','Choose a UID from 0 to '+(list.length-1)+'.')
+ }
+ $('lookup').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
+ $('download').onclick=()=>{
+   const head=['uid','action','reason','old_key','new_key','old_registration','new_registration','prior_uid_of_new_key','next_uid_of_old_key']
+   const csv=[head.join(','),...list.map(x=>head.map(k=>x[k]??'').join(','))].join('\r\n')+'\r\n'
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
+   a.download='sn'+data.netuid+'-'+data.before.height+'-'+data.after.height+'.csv'
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ }
+ highlight('All',(list.find(moved)||list.find(x=>x.action!=='keep')||list[0]).uid)
+}
+</script>
+</body></html>

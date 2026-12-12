@@ -1,0 +1,3 @@
+# Only needed to reproduce snapshots directly from the public Finney archive.
+websockets>=14,<17
+xxhash>=3.5,<4
