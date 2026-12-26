@@ -72,17 +72,18 @@ def build():
     pairs = u._read_json(ROOT / "study.json")
     reports = verify(pairs)
     offline = u._render(u.audit(*u.load_pair(ROOT / "sample.json")))
-    # CSP exceptions only apply to the explorer. CLI exports cannot connect.
+    # Keep optional telemetry and the archive reader out of all standalone reports.
     site = replace(
         offline,
         "default-src 'none';",
-        "default-src 'none'; connect-src wss://archive.chain.opentensor.ai;",
+        "default-src 'none'; connect-src wss://archive.chain.opentensor.ai "
+        "https://www.chirio.dev/api/analytics/collect;",
     )
     site = replace(site, "Local only", "Read only")
     site = replace(site, "/*SITE_CSS*/", read("explorer.css"))
     site = replace(site, "<!--SITE_CONTROLS-->", read("controls.html"))
     encoded = json.dumps(pairs, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
-    js = read("finney.js") + "\n" + read("explorer.js")
+    js = "\n".join(read(name) for name in ("finney.js", "explorer.js", "usage.js"))
     if "</script" in js.lower() or "<" in encoded:
         raise ValueError("Unexpected script markup")
     site = replace(site, "/*SITE_INIT*/view(original)", "const study=" + encoded + "\n" + js)

@@ -219,3 +219,161 @@ test('public explorer supports offline links, local imports and explicit archive
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 })
+
+test('Chirio counts public actions after consent and stops before local file use',async()=>{
+  const browser=await chromium.launch({executablePath:process.env.BROWSER_PATH,headless:true})
+  const origin='https://evixglor.github.io/uid-replay/'
+  const collect='https://www.chirio.dev/api/analytics/collect'
+  const hits=[],unexpected=[],errors=[]
+  try{
+    const ctx=await browser.newContext({serviceWorkers:'block'})
+    const html=fs.readFileSync(path.resolve(__dirname,'index.html'),'utf8')
+    // Intercept the entire test origin and every request. Never send test events.
+    await ctx.route('**/*',async route=>{
+      const request=route.request(), url=request.url()
+      if(request.isNavigationRequest()){
+        return route.fulfill({contentType:'text/html',body:html})
+      }
+      if(url===collect){
+        hits.push({body:request.postDataJSON(),headers:request.headers()})
+        return route.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*'}})
+      }
+      if(!url.endsWith('favicon.ico'))unexpected.push(url)
+      await route.abort()
+    })
+    let response='ok'
+    await ctx.routeWebSocket('wss://archive.chain.opentensor.ai/**',ws=>{
+      ws.onMessage(raw=>{
+        const {id,method,params}=JSON.parse(raw)
+        if(response==='stall')return
+        const a='0x'+'a'.repeat(64),b='0x'+'b'.repeat(64)
+        const values={
+          chain_getBlockHash:()=>params[0]===0?fixture.before.genesis:a,
+          chain_getFinalizedHead:()=>b,
+          chain_getHeader:()=>({number:params[0]===b?'0x3e8':'0x190'}),
+          state_queryStorageAt:()=>[{
+            block:response==='bad'?a:params[1],
+            changes:params[0].map((k,j)=>[k,params[0].length===3?
+              ['0x0100','0x0100000000000000',null][j]:['0x'+'00'.repeat(32),'0x0200000000000000'][j]])
+          }]
+        }
+        ws.send(JSON.stringify({id,jsonrpc:'2.0',result:values[method]()}))
+      })
+    })
+    const p=await ctx.newPage()
+    p.setDefaultTimeout(5000)
+    p.on('pageerror',e=>errors.push(e.message))
+    const id=s=>p.locator('#'+s), click=s=>id(s).click()
+    const settle=()=>p.waitForLoadState('networkidle')
+    const count=name=>hits.filter(x=>x.body.name===name).length
+    const visits=()=>hits.filter(x=>x.body.type==='pageview')
+    await p.goto(origin+'?private=SECRET#sn79')
+    assert.equal(await id('allowStats').count(),1)
+    await click('compare')
+    await settle()
+    assert.equal(hits.length,0)
+    await click('denyStats')
+    await p.reload()
+    await settle()
+    assert.equal(hits.length,0)
+    await click('statsToggle')
+    await click('allowStats')
+    await settle()
+    assert.equal(visits().length,1)
+    assert.equal(count('active_day'),0)
+    await p.getByRole('link',{name:'SN13',exact:true}).click()
+    assert.equal(await id('subnet').inputValue(),'13')
+    await id('windowSize').selectOption('600')
+    for (response of ['bad','stall','ok','ok']){
+      await click('refresh')
+      if(response==='stall')await click('cancelRead')
+      await id('refresh').waitFor({state:'visible'})
+    }
+    for(const action of ['download','savePair']){
+      await Promise.all([p.waitForEvent('download'),click(action)])
+    }
+    await click('compare')
+    await Promise.all([p.waitForEvent('download'),click('studyCsv')])
+    await settle()
+    assert.equal(count('analysis_ok'),2)
+    assert.equal(count('analysis_day'),1)
+    assert.equal(count('active_day'),1)
+    assert.equal(count('saved_sn13'),1)
+    assert.equal(count('live_sn13'),2)
+    assert.equal(count('saved_sn79'),0)
+    for(const name of ['export_csv','export_pair','export_study'])assert.equal(count(name),1)
+    assert.equal(count('study_open'),1)
+    assert.equal(hits.length,12)
+    await p.goto(origin+'?secret=SECRET',{referer:'https://github.com/x/y?q=SECRET'})
+    await id('subnet').press('Home')
+    await p.locator('#grid .slot').nth(7).click()
+    await p.locator('#grid .slot').nth(10).click()
+    await settle()
+    assert.equal(count('active_day'),1)
+    assert.equal(count('saved_sn1'),1)
+    assert.equal(count('inspect_public'),1)
+    assert.equal(visits().length,2)
+    assert.equal(visits()[1].body.referrer,'https://github.com/')
+    assert.notEqual(visits()[0].body.session,visits()[1].body.session)
+    assert.equal(hits[0].body.path,'/uid-replay/')
+    for (const {body,headers} of hits) {
+      assert.equal(headers.cookie,undefined)
+      assert.equal(headers.referer,undefined)
+      assert.equal(body.path,'/uid-replay/')
+      assert.ok(Object.keys(body).every(k=>['site','session','type','path','name','referrer'].includes(k)))
+      assert.doesNotMatch(JSON.stringify(body),/SECRET|checkpoint|member|0x[0-9a-f]{12}/)
+    }
+    const n=hits.length
+    await id('checkpoint').setInputFiles(path.resolve(__dirname,'example-scores.json'))
+    await id('error').waitFor()
+    await click('download')
+    await id('subnet').selectOption('79')
+    await click('compare')
+    await settle()
+    assert.equal(hits.length,n)
+    await p.goto(origin+'?stats=off')
+    await click('compare')
+    await settle()
+    assert.equal(hits.length,n)
+    await p.goto(origin+'index.html')
+    await settle()
+    assert.equal(visits().length,3)
+    await click('statsToggle')
+    await click('denyStats')
+    await id('subnet').selectOption('66')
+    await p.reload()
+    await settle()
+    assert.equal(visits().length,3)
+    assert.deepEqual(unexpected,[])
+    assert.deepEqual(errors,[])
+    const beforeBlocked=hits.length
+    for (const [signal,value] of [['globalPrivacyControl',true],['doNotTrack','1']]){
+      const tab=await ctx.newPage()
+      await tab.addInitScript(([k,v])=>Object.defineProperty(navigator,k,{get:()=>v}),[signal,value])
+      await tab.goto(origin)
+      assert.equal(await tab.locator('#allowStats').isVisible(),false)
+      await tab.locator('#compare').click()
+      await tab.close()
+    }
+    for(const url of ['https://evixglor.github.io/same-score/', 'https://other.invalid/uid-replay/']){
+      await p.goto(url)
+      assert.equal(await id('allowStats').isVisible(),false)
+    }
+    assert.equal(hits.length,beforeBlocked)
+    const disabled=await ctx.newPage()
+    await disabled.addInitScript(()=>Object.defineProperty(window,'localStorage',{get:()=>{throw new Error('Storage disabled')}}))
+    await disabled.goto(origin)
+    await disabled.locator('#allowStats').click()
+    await disabled.locator('#subnet').press('Home')
+    await disabled.locator('#subnet').press('ArrowDown')
+    await disabled.waitForLoadState('networkidle')
+    assert.equal(count('active_day'),2)
+    await disabled.locator('#snapshots').setInputFiles(path.resolve(__dirname,'sample.json'))
+    await disabled.getByText('Local file',{exact:true}).waitFor()
+    const privateCount=hits.length
+    await disabled.locator('#grid .slot').nth(8).click()
+    await disabled.locator('#compare').click()
+    await disabled.waitForLoadState('networkidle')
+    assert.equal(hits.length,privateCount)
+  }finally{await browser.close()}
+})

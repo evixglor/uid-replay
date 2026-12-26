@@ -1,5 +1,10 @@
 # UID Replay releases
 
+## Unreleased · Hosted explorer
+
+- Add optional usage counts for the hosted explorer. Separate public interactions, successful archive reads and export requests. The site asks for permission, respects privacy signals and stops counting when a file is selected.
+- Keep the downloadable offline viewer, CLI reports and Python package free of analytics.
+
 ## 0.3.0 · Finney subnet explorer
 
 - Choose a subnet and a lookback window. Read a finalized snapshot pair from Finney and inspect the decisions directly in the browser. Download the pair to replay it later.

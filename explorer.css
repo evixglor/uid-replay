@@ -13,6 +13,14 @@
 .service{margin-top:10px;font-size:13px;color:var(--muted);gap:4px 12px}
 .utilities{gap:16px}.utilities button{background:none;color:var(--violet);border:0;padding:4px 0;font:600 13px 'Segoe UI',system-ui,sans-serif}
 .utilities a{font:600 13px 'Segoe UI',system-ui,sans-serif;color:var(--violet);text-decoration:none}
+.statsPanel{display:flex;align-items:center;justify-content:space-between;gap:14px 22px;background:#fff;margin-top:16px;border:1px solid var(--rule);border-radius:11px;padding:14px 18px;font-size:13px;color:var(--muted)}
+.statsPanel strong{display:block;color:var(--ink);font-size:15px;margin-bottom:3px}
+.statsPanel details{border:0;margin:5px 0 0;padding:0}
+.statsPanel summary,.statsPanel a{color:var(--violet)}
+.statsPanel details p,.statsPanel p{max-width:95ch}
+.statsChoices{display:flex;flex-shrink:0;gap:9px}
+.statsChoices .tool{color:var(--violet);border-color:#cfc4fa;font-size:13px;padding:8px 14px;min-width:104px}
+.statsChoices .tool:hover{background:#f6f3ff}
 .utilities button:hover,.utilities a:hover,.studyTable a:hover{text-decoration:underline}
 #notice[data-tone=error]{color:#a12727}#notice[data-tone=working]{color:#4d2dab}
 #comparison{margin-top:18px;background:white;padding:26px;border:1px solid var(--rule);border-radius:14px}
@@ -36,6 +44,10 @@
  .studyTable th:nth-child(3){width:33%}
 }
 @media(max-width:740px){
+ .statsPanel{flex-direction:column;align-items:stretch;padding:13px 14px;gap:10px;font-size:12px}
+ .statsChoices .tool{flex:1;min-width:0}
+ .utilities{flex-wrap:wrap;row-gap:0}
+ .utilities a{font-size:12px}
  .exploreLine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .switches{display:contents}.switches #customField:not([hidden]){grid-column:2;grid-row:1}
  .switches #customField:not([hidden])+.picker{grid-column:span 2}

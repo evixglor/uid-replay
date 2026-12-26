@@ -18,4 +18,6 @@ Install the optional capture packages with `python -m pip install -r requirement
 
 ## Reporting problems
 
+Use the [no-stats URL](https://evixglor.github.io/uid-replay/?stats=off) for production checks. The browser test intercepts all HTTP traffic for its analytics cases. Never point automated traffic at the live collector. For instrumentation changes see [the measurement contract](ANALYTICS.md).
+
 Include the UID Replay version, operating system, Python or browser version, steps, and the result you expected. For capture problems include public block numbers and the network name if safe. Replace all real scores with synthetic values. Do not post private keys, live checkpoints, private plans or endpoint credentials. A key fingerprint may still be linkable to a public chain record.

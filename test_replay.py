@@ -213,6 +213,8 @@ class InterfaceTests(unittest.TestCase):
                 (u.HERE / "offline.html").read_text(encoding="utf-8"),
             )
             self.assertNotIn("WebSocket", out.read_text(encoding="utf-8"))
+            self.assertNotIn("chirio.dev", out.read_text(encoding="utf-8"))
+            self.assertNotIn("localStorage", out.read_text(encoding="utf-8"))
 
     def test_published_study_is_reproducible(self):
         import publish

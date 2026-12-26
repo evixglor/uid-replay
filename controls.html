@@ -27,8 +27,25 @@
     <span class="utilities">
       <button id="savePair">Save pair</button>
       <button id="copyReport">Copy link</button>
+      <button id="statsToggle" aria-controls="statsPanel" aria-expanded="false" hidden>Usage stats</button>
       <a href="https://github.com/evixglor/uid-replay/issues/new" target="_blank" rel="noreferrer">Feedback</a>
     </span>
+  </div>
+</section>
+<section id="statsPanel" class="statsPanel" aria-label="Optional usage statistics" hidden>
+  <div>
+    <strong>Share usage counts?</strong>
+    <p>Count visits, public report interactions, successful reads and export requests with Chirio. Files and scores stay local.</p>
+    <details>
+      <summary>What gets counted</summary>
+      <p>With permission, Chirio receives page views, recognized referral domains, public event names and a random visit code that lasts one page load. Public subnet numbers appear in event names. No full referring URLs, queries, wallet data or local file details are sent.</p>
+      <p>Chirio processes your IP and browser information to estimate daily visitors. Its policy says it does not store the IP. This page remembers your choice and two dates for daily counts. There are no tracking cookies, recordings or heatmaps.</p>
+      <p>Change your choice with Usage stats. Selecting a file pauses collection until reload. For a fully offline report, use <a href="https://evixglor.github.io/uid-replay/offline.html" rel="noreferrer">offline.html</a>. See <a href="https://www.chirio.dev/privacy-policy" target="_blank" rel="noreferrer">Chirio’s privacy policy</a>.</p>
+    </details>
+  </div>
+  <div class="statsChoices">
+    <button class="tool" id="denyStats">No thanks</button>
+    <button class="tool" id="allowStats">Allow stats</button>
   </div>
 </section>
 <section id="comparison" hidden aria-labelledby="studyTitle">

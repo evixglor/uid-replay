@@ -65,10 +65,11 @@ function navigate(){
     writeRoute('#compare')
   }
 }
-function inputChanged(){
+function inputChanged(e){
   stop()
   if(picker.value!=='custom'){
     selectSaved(Number(picker.value))
+    if(e.isTrusted)usage.saved(Number(picker.value))
   }else{
     $('customField').hidden=false
     custom.value=''
@@ -138,6 +139,7 @@ $('refresh').onclick=async()=>{
     writeRoute('')
     put('source','Archive read')
     announce('Read at '+new Date().toISOString().slice(0,19).replace('T',' ')+' UTC. Save the pair to reproduce these blocks.')
+    usage.completed(sn)
   }catch(error){
     if(activeRead===reader)announce('SN'+sn+' · '+error.message+' Previous report still displayed.','error')
   }finally{
@@ -165,6 +167,7 @@ function buildTable(){
       if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return
       e.preventDefault()
       selectSaved(r.sn)
+      if(e.isTrusted)usage.saved(r.sn)
       picker.focus({preventScroll:true})
       $('subnet').scrollIntoView({block:'nearest'})
     }
