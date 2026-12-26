@@ -1,0 +1,47 @@
+<section class="explorer" aria-label="Finney subnet explorer">
+  <div class="exploreLine">
+    <div class="switches">
+      <label class="picker">Subnet
+        <select id="subnet" aria-label="Subnet"></select>
+      </label>
+      <label class="picker" id="customField" hidden>Subnet ID
+        <input type="number" inputmode="numeric" id="customNet" min="1" max="65535" step="1" placeholder="1–65535">
+      </label>
+      <label class="picker">Live window
+        <select id="windowSize">
+          <option value="600">600 blocks</option>
+          <option value="7200" selected>7,200 blocks</option>
+          <option value="50400">50,400 blocks</option>
+          <option value="216000">216,000 blocks</option>
+        </select>
+      </label>
+      <button class="tool primary" id="refresh"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h4l3-7 3 14 2-7h4"/></svg>Analyze latest</button>
+      <button class="tool" id="cancelRead" hidden>Cancel read</button>
+    </div>
+    <button class="tool" id="compare" aria-expanded="false" aria-controls="comparison">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16h14M5 12V8m5 4V3m5 9V6"/></svg>Compare 15 subnets
+    </button>
+  </div>
+  <div class="service">
+    <span id="notice" role="status">Saved reports work offline. Analyze latest reads public blocks from the Finney archive.</span>
+    <span class="utilities">
+      <button id="savePair">Save pair</button>
+      <button id="copyReport">Copy link</button>
+      <a href="https://github.com/evixglor/uid-replay/issues/new" target="_blank" rel="noreferrer">Feedback</a>
+    </span>
+  </div>
+</section>
+<section id="comparison" hidden aria-labelledby="studyTitle">
+  <div class="mini">Fixed comparison · 26 Dec 2026 · Finney</div>
+  <h2 id="studyTitle">What changed in 7,200 blocks?</h2>
+  <p class="note">Blocks 9,798,390 → 9,805,590. Select any subnet to inspect its registration map.</p>
+  <div class="studyNumbers" id="studySummary"></div>
+  <table class="studyTable">
+    <thead><tr><th scope="col">Subnet</th><th scope="col">Slots in both</th><th scope="col">Key changed</th><th scope="col">Moved keys</th><th scope="col">Added</th></tr></thead>
+    <tbody id="studyRows"></tbody>
+  </table>
+  <p class="note">Bars show the share of overlapping positions with a different key. Moved keys can overlap with changes. This sample measures two endpoints and cannot establish validator errors or network-wide rates.</p>
+  <div class="studyLinks"><button id="studyCsv" class="tool">Export table</button>
+    <a href="https://github.com/evixglor/uid-replay/blob/main/STUDY.md" rel="noreferrer">Read the study ↗</a>
+    <a href="https://evixglor.github.io/uid-replay/offline.html" rel="noreferrer">Offline example ↗</a></div>
+</section>

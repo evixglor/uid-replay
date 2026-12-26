@@ -192,7 +192,7 @@ class CommandTests(unittest.TestCase):
     def test_version(self):
         code, log = self.cli("--version")
         self.assertEqual(code, 0)
-        self.assertIn("0.2.0", log)
+        self.assertIn("0.3.0", log)
 
     def test_html_refuses_unsafe_browser_integer_but_json_retains_it(self):
         pair_data = json.loads(self.bundle.read_bytes())

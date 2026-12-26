@@ -86,3 +86,77 @@ test('checkpoint identity, length and numbers are checked independently', () => 
   assert.equal(engine.plan(r,c).scores.length,256)
   assert.throws(() => engine.plan(r,engine.parse(JSON.stringify(c).replace('"netuid":1','"netuid":1.0'))))
 })
+
+test('the 15 published comparisons agree with Python at both pinned heights', () => {
+  const pairs = require('./study.json')
+  assert.equal(pairs.length,15)
+  const reports = python(pairs)
+  pairs.forEach((p,i) => assert.deepEqual(engine.compare(p),reports[i][0]))
+})
+
+// Each pair here is a public RPC response for a single UID. Values are SCALE bytes.
+function archive(alter = () => {}) {
+  const hashes = ['0x'+'b'.repeat(64), '0x'+'a'.repeat(64)]
+  const prefix = '0x658faa385070e074c85bf6b568cf0555'
+  const records = {
+    'a1048e9d244171852dfe8db314dc68ca4f00':'0x0100',
+    '271d29b9b717ce3d8c571f1cbc180fa24f00':'0x0100000000000000',
+    '29b0b4bcda192c1cf596d879a4e873a64f00':null,
+    '9f99a2ce711f3a31b2fc05604c93f1794f000000':'0x'+'00'.repeat(32),
+    '5306000b65aa58c97bf98ad9f86190494f000000':'0x0900000000000000'
+  }
+  return async (method,...args) => {
+    let value
+    switch(method) {
+    case 'chain_getBlockHash':
+      assert.ok([0,400].includes(args[0]))
+      value=args[0]===0 ? before.genesis : hashes[0]; break
+    case 'chain_getFinalizedHead': value=hashes[1];break
+    case 'chain_getHeader':
+      assert.ok(hashes.includes(args[0]))
+      value={number:args[0]===hashes[1]?'0x3e8':'0x190'};break
+    case 'state_queryStorageAt': {
+      const [keys,block]=args
+      assert.ok(hashes.includes(block))
+      const changes=keys.map(k=>{
+        assert.ok(k.startsWith(prefix))
+        const val=records[k.slice(prefix.length)]
+        assert.notEqual(val,undefined)
+        return [k,val]
+      }).reverse()
+      value=[{block,changes}];break
+    }
+    default:assert.fail('Unexpected RPC method '+method)
+    }
+    return alter(method,value,args) ?? value
+  }
+}
+
+test('live mode pins hashes, restores reply order and hashes the raw key bytes',async()=>{
+  const reader=require('./finney.js')
+  const p=await reader.capture(archive(),79,600)
+  assert.equal(p.before.height,400)
+  assert.equal(p.after.height,1000)
+  assert.deepEqual(p.before.members,[[0,'66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925',9]])
+  assert.equal(engine.compare(p).counts.keep,1)
+  assert.equal(p.before.incarnation,null)
+})
+
+test('invalid input, foreign genesis, wrong height and incomplete archive reads fail closed',async()=>{
+  const reader=require('./finney.js')
+  for (const [sn,gap] of [[-1,600],[65536,600],[79.5,600],[79,0],[79,7200]]) {
+    await assert.rejects(reader.capture(archive(),sn,gap),/subnet|window|interval/i)
+  }
+  const broken=[
+    (m,v,args)=>m==='chain_getBlockHash'&&args[0]===0 ? '0x'+'0'.repeat(64):v,
+    (m,v)=>m==='chain_getHeader'?{number:'0x320'}:v,
+    (m,v)=>{if(m==='state_queryStorageAt')v[0].block='0x'+'f'.repeat(64)},
+    (m,v)=>{if(m==='state_queryStorageAt')v[0].changes.pop()},
+    (m,v)=>{if(m==='state_queryStorageAt')v[0].changes[0]=v[0].changes[1]},
+    (m,v)=>{if(m==='state_queryStorageAt')v[0].changes.at(-1)[1]='0x0000'},
+    (m,v)=>{if(m==='state_queryStorageAt'&&v[0].changes.length===2)v[0].changes[0][1]='0x04'},
+    (m,v)=>{if(m==='state_queryStorageAt'&&v[0].changes.length===2)v[0].changes[1][1]=null}
+  ]
+  for(const alter of broken)await assert.rejects(reader.capture(archive(alter),79,600),
+    /Finney|height|block|incomplete|storage|members|width|value|key/i)
+})

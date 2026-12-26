@@ -1,0 +1,54 @@
+.explorer{padding:18px 0 15px;border-bottom:1px solid var(--rule)}
+.exploreLine,.switches,.service,.utilities,.studyLinks,.studyNumbers{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.exploreLine,.service{justify-content:space-between}
+.exploreLine,.switches{align-items:flex-end}
+.picker{display:flex;flex-direction:column;gap:5px;font:600 12px/1.3 'Segoe UI',system-ui,sans-serif;color:var(--muted)}
+.picker select,.picker input,.exploreLine .tool{height:42px}
+.picker select,.picker input{font:600 14px/1.3 'Segoe UI',system-ui,sans-serif;color:var(--ink);border:1px solid #cdd5e4;border-radius:8px;background:white;padding:7px 12px;width:164px;cursor:pointer}
+.picker input{width:125px;cursor:text}select:focus-visible{outline:3px solid #ee8113;outline-offset:3px}
+.exploreLine .tool{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.exploreLine svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px}
+#compare{background:#ede9ff;color:#4025a8;border-color:#d6cefa}
+#compare[aria-expanded=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.service{margin-top:10px;font-size:13px;color:var(--muted);gap:4px 12px}
+.utilities{gap:16px}.utilities button{background:none;color:var(--violet);border:0;padding:4px 0;font:600 13px 'Segoe UI',system-ui,sans-serif}
+.utilities a{font:600 13px 'Segoe UI',system-ui,sans-serif;color:var(--violet);text-decoration:none}
+.utilities button:hover,.utilities a:hover,.studyTable a:hover{text-decoration:underline}
+#notice[data-tone=error]{color:#a12727}#notice[data-tone=working]{color:#4d2dab}
+#comparison{margin-top:18px;background:white;padding:26px;border:1px solid var(--rule);border-radius:14px}
+#comparison h2{margin:5px 0;font-size:clamp(24px,3vw,34px);letter-spacing:-1px;line-height:1.16}
+.studyNumbers{margin:18px 0;background:#f4f2ff;color:#4025a8;border-radius:8px;gap:12px;padding:14px 18px;font-size:14px;justify-content:space-between}
+.studyNumbers b{font-size:21px;letter-spacing:-.7px;margin-right:5px}
+.studyTable{margin:0 0 16px}.studyTable th,.studyTable td{padding:9px 5px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;word-break:normal;letter-spacing:0}
+.studyTable th:first-child{text-align:left;width:14%}.studyTable th:nth-child(3){width:40%}
+.studyTable a,.studyLinks a{color:var(--violet);font-weight:650;text-decoration:none}
+.studyTable tbody tr:hover{background:#f8f6ff}.studyTable th[scope=col]{font-size:12px}
+.meter{display:grid;grid-template-columns:1fr 30px 60px;align-items:center;gap:8px}
+.meter span{height:9px;background:#eeeafa;border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:4px;background:#7255d9}
+.meter em{font-style:normal;color:var(--muted);font-size:13px}.studyLinks{margin-top:16px;font-size:14px;gap:18px}
+#openPair{background:white;color:var(--ink);border:1px solid var(--rule)}#openPair:hover{border-color:var(--violet)}
+#source{white-space:nowrap}#source.live{background:#e2f3ed;color:var(--teal);border-color:#b7e0d1}
+.top{margin:19px 0}.top h1{font-size:clamp(30px,3.8vw,46px)}
+@media(max-width:980px){
+ .switches{flex:auto;gap:9px}.switches .picker{flex:1}
+ .picker select,.picker input{width:100%;min-width:100px}
+ .studyTable th:nth-child(3){width:33%}
+}
+@media(max-width:740px){
+ .exploreLine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .switches{display:contents}.switches #customField:not([hidden]){grid-column:2;grid-row:1}
+ .switches #customField:not([hidden])+.picker{grid-column:span 2}
+ .explorer{padding:12px 0}.exploreLine .tool{font-size:13px;padding:6px;gap:4px}
+ .service{font-size:12px}.utilities{gap:14px}.utilities button{font-size:12px}
+ #comparison{padding:15px 10px}.studyTable th,.studyTable td,.studyTable th[scope=col]{font-size:12px;padding:8px 2px}
+ .studyTable th:first-child{width:17%}.studyTable th:nth-child(3){width:34%}
+ .studyNumbers{display:grid;grid-template-columns:1fr 1fr;padding:10px;gap:10px;font-size:12px}
+ .studyNumbers b{display:block;font-size:18px}.meter{grid-template-columns:1fr 45px;gap:1px}
+ .meter span{grid-row:2;grid-column:span 2;height:4px}.meter em{font-size:11px}
+ .studyLinks{gap:13px;font-size:12px}.studyLinks .tool{font-size:12px}
+}
+@media(max-width:410px){
+ .exploreLine svg{display:none}.exploreLine .tool{font-size:12px}.picker select{font-size:13px;padding:5px}
+ #comparison{margin-inline:-6px;padding:12px 8px}.studyTable th,.studyTable td,.studyTable th[scope=col]{font-size:11px}
+}

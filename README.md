@@ -2,15 +2,27 @@
 
 **Can this score carry over?** Compare two Bittensor metagraphs before restoring a validator's per-UID scores. UID Replay explains each decision, traces hotkeys across positions and builds a proposed score vector for local review.
 
-[Open the interactive example](https://evixglor.github.io/uid-replay/) · [Watch the 44-second demo](https://evixglor.github.io/uid-replay/demo.mp4) · [Release notes](CHANGELOG.md) · [Tests](https://github.com/evixglor/uid-replay/actions/workflows/test.yml)
+[Analyze a subnet](https://evixglor.github.io/uid-replay/) · [Compare 15 subnets](https://evixglor.github.io/uid-replay/#compare) · [Study and methods](STUDY.md) · [Release notes](CHANGELOG.md) · [Tests](https://github.com/evixglor/uid-replay/actions/workflows/test.yml)
 
-**Try it in a minute.** Open the example and choose **Try example scores**. UID 11 changes from 0.3 to 0. Follow the incoming key back to UID 121, then select **Keep** to see a score carried over at UID 0. The registration records come from Finney. All example scores are synthetic.
+**Try it in a minute.** Open [SN79](https://evixglor.github.io/uid-replay/#sn79) and choose **Try example scores**. UID 7 changes from 0.8 to 0. Follow the incoming key to UID 191 in the earlier block. In [SN3](https://evixglor.github.io/uid-replay/#sn3), choose **Resize** to inspect ten new slots. The registrations come from Finney. Example scores are synthetic.
 
-![UID 11 and a changed registration on Bittensor Finney](preview.png)
+![SN79 registration map with the incoming key at UID 7 traced to UID 191](preview.png)
+
+## Choose a subnet
+
+1. Select any of the 15 saved reports. Each uses the same two public blocks, 9,798,390 and 9,805,590. **Copy link** shares a fixed report. **Compare 15 subnets** opens a table with a CSV export. A saved report never refreshes in the background.
+2. To query current data, select a subnet or choose **Other subnet…** and enter its numeric ID. Choose 600, 7,200, 50,400 or 216,000 blocks, then **Analyze latest**. The browser requests the latest finalized block and the earlier block at that distance. The subnet must exist at both heights and have 1–4,096 members. An incomplete read leaves the previous report on screen.
+3. Use **Save pair** to reproduce a public read. The JSON is compatible with the Python CLI and **Open snapshots**. The pair omits any scores. The live result does not replace the published study or create a public link.
+
+The archive reader connects only after a click. It requests public chain data from `wss://archive.chain.opentensor.ai`. The provider can see your IP and which public records you request. The reader checks genesis, block hashes, heights and batch completeness. It trusts the archive and storage layout. File contents and scores are processed locally. No wallet, telemetry, account or write access is needed.
+
+For private checkpoints, open a trusted copy of **[offline.html](https://evixglor.github.io/uid-replay/offline.html)**. It has no archive reader and its content policy blocks connections. Use [the original SN1 example](sample.json) with [example-scores.json](example-scores.json). The [44-second walkthrough](https://evixglor.github.io/uid-replay/demo.mp4) demonstrates this offline example.
+
+**Feedback welcome.** Would you use the slot decisions during a restart, or would you need a different format? [Share your use case](https://github.com/evixglor/uid-replay/issues/new) using only public block numbers and synthetic scores.
 
 ## Try the included snapshot pair
 
-The browser version works as a standalone file. Download the source, extract the archive and open `index.html`. Use **Open snapshots** to load a different pair and **Open checkpoint** to preview earlier scores. The explorer reads the files in the tab without sending them to a server. For sensitive data use a trusted, locally reviewed copy.
+Download the source, extract the archive and open `offline.html`. Use **Open snapshots** for a different pair and **Open checkpoint** to preview earlier scores. The sample below uses Finney subnet 1.
 
 Python 3.10 or later. No dependencies, network access or wallet needed for the offline comparison.
 
@@ -143,5 +155,5 @@ A bundle is a UTF-8 JSON object with `format` set to `uid-replay/1` and two snap
 
 Built for the 2026 Bittensor Global Hackathon, Developer Tools & Infrastructure. The first users are validator and subnet maintainers who keep checkpointed scores. A team can start by attaching the CSV to one restart review, then use the exit code to flag unexpected changes in CI. The next step is to collect opt-in feedback from maintainers about reset decisions, starting with missing registration metadata.
 
-The original software is available under the [MIT license](LICENSE). The sample derives from public chain state. The browser and checkpoint features in v0.2.0 extend the original hackathon submission in the same project.
+The original software is available under the [MIT license](LICENSE). Snapshot records derive from public chain state. The v0.2.0 checkpoint previews and v0.3.0 subnet explorer extend the original hackathon project.
 

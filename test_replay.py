@@ -209,8 +209,31 @@ class InterfaceTests(unittest.TestCase):
             out = Path(td) / "report.html"
             u.export_html(u.audit(*u.load_pair(u.HERE / "sample.json")), out)
             self.assertEqual(
-                out.read_text(encoding="utf-8"), (u.HERE / "index.html").read_text(encoding="utf-8")
+                out.read_text(encoding="utf-8"),
+                (u.HERE / "offline.html").read_text(encoding="utf-8"),
             )
+            self.assertNotIn("WebSocket", out.read_text(encoding="utf-8"))
+
+    def test_published_study_is_reproducible(self):
+        import publish
+
+        pages = publish.build()
+        for name, body in pages.items():
+            self.assertEqual((u.HERE / name).read_text(encoding="utf-8"), body, name)
+        pairs = json.loads((u.HERE / "study.json").read_bytes())
+        self.assertEqual(len(pairs), 15)
+        reports = [u.audit(p["before"], p["after"]) for p in pairs]
+        self.assertEqual(sum(r["overlap"] for r in reports), 4741)
+        self.assertEqual(sum(r["moved_keys"] for r in reports), 79)
+        self.assertEqual(sum(r["counts"]["reset"] for r in reports), 190)
+        self.assertEqual(sum(r["counts"]["initialize"] for r in reports), 10)
+        for field in ("height", "block_hash", "genesis"):
+            altered = json.loads(json.dumps(pairs))
+            altered[0]["after"][field] = 9000000 if field == "height" else "0x" + "0" * 64
+            with self.assertRaises(ValueError):
+                publish.verify(altered)
+        with self.assertRaises(ValueError):
+            publish.verify(pairs[:-1] + pairs[:1])
 
 
 if __name__ == "__main__":

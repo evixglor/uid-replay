@@ -14,7 +14,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 FORMAT = "uid-replay/1"
 SCORE_FORMAT = "uid-replay/scores/1"
 IDENTITY = ("genesis", "netuid", "height", "block_hash")

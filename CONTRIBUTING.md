@@ -13,7 +13,7 @@ Install the optional capture packages with `python -m pip install -r requirement
 
 1. Reproduce the problem with a minimal synthetic pair. Include the expected action, reason and score for the relevant UID.
 2. Update the Python implementation in `uid_replay.py` and the browser implementation in `replay.js`. Extend the cross-check in `test_browser.cjs`.
-3. If you change the engine or `viewer.html`, rebuild the self-contained page with `python uid_replay.py sample.json --html index.html`.
+3. Run `python publish.py` to rebuild `index.html`, `offline.html` and `STUDY.md`. This offline build combines the shared viewer with the browser archive reader, explorer controls and the 15 pinned pairs in `study.json`. Edit the source templates and scripts rather than generated files.
 4. Run the tests above. Check that the included pair still produces 155 keeps, 101 resets and 16 moved keys unless a documented policy change explains a difference.
 
 ## Reporting problems

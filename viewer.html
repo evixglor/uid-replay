@@ -77,6 +77,7 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var
  .scorebar .group{width:100%}.scorebar .tool{flex:auto}.scorebar .note{font-size:12px}
 }
 @media(max-width:370px){#grid.large{grid-template-columns:repeat(6,minmax(0,1fr))}.slot{font-size:11px}}
+/*SITE_CSS*/
 </style></head>
 <body>
 <main>
@@ -91,6 +92,7 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var
 <input id="snapshots" type="file" accept=".json,application/json" hidden aria-label="Snapshot pair JSON">
 <input id="checkpoint" type="file" accept=".json,application/json" hidden aria-label="Score checkpoint JSON">
 </header>
+<!--SITE_CONTROLS-->
 <section class="top line">
 <div><div class="mini"><span id="network"></span> &nbsp; <span class="tag" id="source"></span></div><h1>Can this score carry over?</h1>
 <p class="note">Compare two registrations at each UID before restoring a validator’s scores.</p></div>
@@ -143,7 +145,7 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var
 <p>The comparison covers two endpoints. It cannot count every change in between, identify key owners or tell whether anyone actually reused a score. Hotkeys appear as SHA-256 fingerprints of their raw bytes. Displayed prefixes are shortened. Full fingerprints are in the CSV.</p>
 <pre id="audit"></pre>
 </details>
-<footer><span>UID Replay · v0.2.0</span><span>Files stay in this tab · No chain writes</span></footer>
+<footer><span>UID Replay · v0.3.0</span><span>Files stay in this tab · No chain writes</span></footer>
 </main>
 <script>
 'use strict'
@@ -156,7 +158,7 @@ else{
  const fmt=n=>n==null?'—':BigInt(n).toLocaleString('en-US')
  const el=(tag,txt,cls='')=>{const x=document.createElement(tag);x.textContent=txt;x.className=cls;return x}
  const demo=location.pathname.endsWith('/index.html')||location.pathname.endsWith('/')
- let current, redraw, selected, checkpoint, plan, request=0
+ let current, redraw, selected, checkpoint, plan, request=0, onImport
  function view(data){
  current=data
  for(const part of ['filters','grid','legend'])$(part).replaceChildren()
@@ -260,10 +262,10 @@ else{
  }
  highlight('All',(list.find(moved)||list.find(x=>x.action!=='keep')||list[0]).uid)
  }
- function save(payload,type,suffix){
+ function save(payload,type,suffix,stem){
    const a=el('a','')
    a.href=URL.createObjectURL(new Blob([payload],{type:type+';charset=utf-8'}))
-   a.download='sn'+current.netuid+'-'+current.before.height+'-'+current.after.height+suffix
+   a.download=(stem||'sn'+current.netuid+'-'+current.before.height+'-'+current.after.height)+suffix
    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
  }
  function message(text=''){
@@ -279,7 +281,7 @@ else{
    $('useExample').hidden=!!plan
    put('scoreTitle',plan?(synthetic?'Dry run · Synthetic scores':'Dry run · Local scores'):'Preview a restore')
    put('scoreNote',plan?'Nonzero scores cleared '+plan.cleared_nonzero+' · Retired '+plan.retired_nonzero+' · Review '+plan.review_uids.length+' UIDs. Keep plans private.':'Use synthetic scores or open a checkpoint from the earlier block.')
-   redraw()
+   redraw?.()
  }
  function reset(){
    request++
@@ -303,14 +305,16 @@ else{
      const bytes=await file.arrayBuffer()
      if(ticket!==request)return
      const obj=replay.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))
-     if(input.id==='snapshots')view(replay.compare(obj))
-     else scores(obj)
+   if(input.id==='snapshots'){
+     view(replay.compare(obj))
+     onImport?.()
+   }else scores(obj)
    }catch(error){
      if(ticket===request)message(error.message+' The current snapshot pair is unchanged.')
    }
  }
  for(const key of ['snapshots','checkpoint'])$(key).onchange=e=>openFile(e.target)
- view(original)
+ /*SITE_INIT*/view(original)
 }
 </script>
 </body></html>

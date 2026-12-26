@@ -1,5 +1,12 @@
 # UID Replay releases
 
+## 0.3.0 · Finney subnet explorer
+
+- Choose a subnet and a lookback window. Read a finalized snapshot pair from Finney and inspect the decisions directly in the browser. Download the pair to replay it later.
+- Compare 15 fixed reports over the same 7,200 blocks. The [study](STUDY.md) separates changed keys, key moves and added slots. The table, CSV export and per-subnet links work without a live archive.
+- Keep using the original SN1 example in `offline.html`. Standalone CLI exports and this offline page have no network reader. The online explorer makes archive requests only when asked.
+- Check the published data against Python and test partial reads, cancellation, subnet switching, local imports and direct links. Existing bundles, checkpoint files and CLI options still work.
+
 ## 0.2.0 · Checkpoint previews
 
 - Open a snapshot pair in the offline explorer. Compare synthetic scores or a local checkpoint with the proposed vector, one UID at a time.
