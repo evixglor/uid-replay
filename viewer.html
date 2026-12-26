@@ -50,19 +50,50 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var
 @media(min-width:1000px){#inspector{position:sticky;top:15px}}
 @media(max-width:980px){.layout{grid-template-columns:1fr;gap:15px}.stat{padding:13px 15px}.range{white-space:nowrap}main{max-width:750px}.slot{height:28px;font-size:12px}#grid{max-height:365px}}
 @media(max-width:650px){header{height:65px}.top{align-items:start;gap:14px;flex-direction:column}.range div{display:none}.stat{flex:0 0 50%;padding:13px 14px}.stats{flex-wrap:wrap}.stat strong{font-size:26px}.stat p{font-size:12px}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--rule)}.panel{padding:16px 13px}.layout{margin-top:14px}#grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;max-height:275px}.slot{height:30px;font-size:12px}.brand{font-size:20px}.brand svg{height:33px;width:33px}.group{gap:7px}.subtle,#download{font-size:13px}#download{padding:8px}#filters button{padding:6px 9px}#filters{margin:12px 0}.desktop{display:none}.why{font-size:16px;min-height:0}td,th{font-size:12px}h2{font-size:18px}.legend{gap:11px}}
-.demo:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='352' height='180'%3E%3Ctext x='176' y='90' text-anchor='middle' fill='%235531aa' fill-opacity='.087' font-family='Arial' font-weight='700' font-size='21' transform='rotate(-22 176 90)'%3EEVIXGLOR %2F PREVIEW%3C/text%3E%3C/svg%3E")}
-.demo:before{content:"EVIXGLOR   /   PREVIEW";font:600 10px 'Segoe UI',sans-serif;letter-spacing:1px;color:white;background:#211e48d9;padding:5px 10px;position:fixed;bottom:8px;right:8px;border-radius:20px;pointer-events:none;z-index:6}
 @media(min-width:981px){#grid.large{grid-template-columns:repeat(12,minmax(0,1fr))}}
+[hidden]{display:none!important}
+.tool{font-weight:600;font-size:14px;padding:9px 14px}
+.primary,.primary:hover{color:white;background:var(--violet);border-color:var(--violet)}
+.primary:hover{background:#3d239e}
+.tint{color:#40219a;border-color:#cfc4fa;background:#f5f2ff}
+.tag{font:600 11px var(--mono);letter-spacing:0;border:1px solid #d5cdfe;border-radius:5px;color:var(--violet);background:#eeeaff;padding:3px 6px}
+.source{display:inline-flex;align-items:center;gap:6px;color:var(--teal);font-size:13px;font-weight:600}
+#scorePreview{color:#41259b;font:600 14px/1.5 var(--mono);background:#f5f2ff;border-radius:7px;padding:7px 10px;margin-bottom:10px;overflow-wrap:anywhere}
+.source:before{content:'';width:7px;height:7px;background:var(--teal);border-radius:50%}
+.scorebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid #d9d4f4;background:#f0eefa;border-radius:12px;padding:15px 20px;margin-top:16px}
+.scorebar h2{font-size:17px;font-weight:650;letter-spacing:-.3px}.scorebar .note{font-size:13px;margin-top:2px}
+.scorebar .group{gap:7px;flex-wrap:wrap}.scorebar .tool{font-size:13px;padding:8px 11px}
+.scorebar .group .inline{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+#error{font-size:14px;padding:12px 16px;margin-top:10px;background:#ffe8e5;color:#882723;border-radius:9px}
+.val td{font-weight:bold;font-size:15px;font-variant-numeric:tabular-nums;color:#4b29a8;background:#f5f2ff}
+@media(max-width:980px){#grid.large{grid-template-columns:repeat(12,minmax(0,1fr))}}
+@media(max-width:650px){
+ header{height:auto;flex-wrap:wrap;gap:9px;padding:15px 0}.brand{flex:1;white-space:nowrap}.top{margin:19px 0 15px;gap:6px}.top .note{margin-top:7px}
+ #grid.large{grid-template-columns:repeat(7,minmax(0,1fr))}.scorebar{padding:12px;gap:9px}
+ .scorebar .tool,.tool,#download{font-size:12px;padding:8px 9px}.desktop{display:none}.stat p{line-height:1.3}
+}
+@media(max-width:460px){
+ header>.group:last-of-type{width:100%;flex-wrap:wrap}header .tool,header #download{flex:auto}
+ .scorebar .group{width:100%}.scorebar .tool{flex:auto}.scorebar .note{font-size:12px}
+}
+@media(max-width:370px){#grid.large{grid-template-columns:repeat(6,minmax(0,1fr))}.slot{font-size:11px}}
 </style></head>
 <body>
 <main>
 <header>
 <div class="group brand"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#5031c2"/><path d="M10 10v11a10 10 0 0 0 20 0v-3M25 22l5-5 5 5" stroke="white" stroke-width="3"/><circle cx="20" cy="12" r="4" fill="#a5f2ca"/></svg>UID Replay</div>
-<div class="group"><span class="subtle desktop">Read-only · Offline report</span><button id="download"><span aria-hidden="true">↓</span>Export CSV</button></div>
+<div class="group">
+ <span class="desktop source">Local only</span>
+ <button class="tool" id="resetReport" hidden>Back to original</button>
+ <button id="download"><span aria-hidden="true">↓</span>Export CSV</button>
+ <button class="tool primary" id="openPair">Open snapshots</button>
+</div>
+<input id="snapshots" type="file" accept=".json,application/json" hidden aria-label="Snapshot pair JSON">
+<input id="checkpoint" type="file" accept=".json,application/json" hidden aria-label="Score checkpoint JSON">
 </header>
 <section class="top line">
-<div><div class="mini" id="network"></div><h1>Can this score carry over?</h1>
-<p class="note">Compare registration records before reusing a validator’s score vector.</p></div>
+<div><div class="mini"><span id="network"></span> &nbsp; <span class="tag" id="source"></span></div><h1>Can this score carry over?</h1>
+<p class="note">Compare two registrations at each UID before restoring a validator’s scores.</p></div>
 <div class="range"><div class="mini">Block range</div><span id="from"></span> <i>→</i> <span id="to"></span></div>
 </section>
 <div class="stats">
@@ -71,10 +102,24 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var
 <div class="stat"><strong class="focus" id="blocked"></strong><p>Scores unsafe to copy by UID</p></div>
 <div class="stat"><strong id="moves"></strong><p>Keys found at a new UID</p></div>
 </div>
+<section class="scorebar" aria-label="Local score preview">
+ <div aria-live="polite">
+  <h2 id="scoreTitle">Preview a restore</h2>
+  <p class="note" id="scoreNote">Use synthetic scores or open a checkpoint from the earlier block.</p>
+ </div>
+ <div class="group">
+  <button class="tool inline" id="clearScores" hidden>Clear</button>
+  <button class="tool" id="useExample">Try example scores</button>
+  <button class="tool tint" id="openScores">Open checkpoint</button>
+  <button class="tool primary" id="downloadPlan" hidden>↓ Save plan</button>
+ </div>
+</section>
+<p id="error" role="alert" hidden></p>
 <div class="layout">
 <section class="panel">
 <div class="line"><h2>Registration map</h2><label class="group subtle">Find UID <input id="lookup" type="number" step="1" min="0"></label></div>
 <div id="filters" aria-label="Highlight UIDs"></div>
+<div id="scorePreview" hidden></div>
 <div id="grid" aria-label="UIDs in numerical order"></div>
 <div class="legend" id="legend"></div>
 <p class="note" id="empty" role="status"></p>
@@ -89,25 +134,36 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var
 <div id="reason" class="subtle"></div>
 </section>
 </div>
+<details><summary>How to open your own data</summary>
+<p><b>Open snapshots</b> accepts a uid-replay/1 JSON pair, such as sample.json or a file created by capture.py. <b>Open checkpoint</b> expects uid-replay/scores/1 with the earlier genesis, netuid, height, block_hash and a dense array of numeric scores. Use local files up to 4 MB. Only open JSON exports, never wallet or key files.</p>
+<p>CSV contains the public decisions only. A saved plan contains scores. Keep it private and review holds before using any candidate. The preview checks the declared identifiers, not the authenticity of the source. It never writes to the chain.</p>
+</details>
 <details><summary>Method and source blocks</summary>
 <p>Keep a score only when network identity, UID, hotkey and positive registration block match. Unknown identity or missing registration evidence blocks reuse. The dot shows a key seen elsewhere in the earlier snapshot. The tool does not move its score.</p>
 <p>The comparison covers two endpoints. It cannot count every change in between, identify key owners or tell whether anyone actually reused a score. Hotkeys appear as SHA-256 fingerprints of their raw bytes. Displayed prefixes are shortened. Full fingerprints are in the CSV.</p>
 <pre id="audit"></pre>
 </details>
-<footer><span>UID Replay · evixglor</span><span>No network requests or chain writes</span></footer>
+<footer><span>UID Replay · v0.2.0</span><span>Files stay in this tab · No chain writes</span></footer>
 </main>
 <script>
 'use strict'
-const data=/*REPORT*/null
-if(!data){document.querySelector('main').textContent='Template only. Run python uid_replay.py --html report.html to embed a comparison.'}
+/*ENGINE*/
+const original=/*REPORT*/null
+if(!original){document.querySelector('main').textContent='Template only. Run python uid_replay.py --html report.html to embed a comparison.'}
 else{
  const $=id=>document.getElementById(id)
  const put=(id,t)=>{$(id).textContent=t}
- const fmt=n=>n==null?'—':Number(n).toLocaleString('en-US')
+ const fmt=n=>n==null?'—':BigInt(n).toLocaleString('en-US')
  const el=(tag,txt,cls='')=>{const x=document.createElement(tag);x.textContent=txt;x.className=cls;return x}
+ const demo=location.pathname.endsWith('/index.html')||location.pathname.endsWith('/')
+ let current, redraw, selected, checkpoint, plan, request=0
+ function view(data){
+ current=data
+ for(const part of ['filters','grid','legend'])$(part).replaceChildren()
+ $('resetReport').hidden=data===original
+ put('source',data!==original?'Local file':demo?'Sample':'Report')
  const list=data.decisions
- if(location.pathname.endsWith('/index.html')||location.pathname.endsWith('/'))document.body.classList.add('demo')
- if(list.length>1000)$('grid').classList.add('large')
+ $('grid').classList.toggle('large',list.length>1000)
  const moved=r=>r.prior_uid_of_new_key!=null&&r.prior_uid_of_new_key!==r.uid
  const link=(u,t)=>{const a=el('button',t);a.onclick=()=>{highlight('All',u);buttons[u].focus()};$('trace').append(a)}
  const text={
@@ -162,6 +218,7 @@ else{
  function highlight(name,i){
    const r=list[i]
    if(!r)return
+   selected=i
    active=filters[name](r)?name:'All'
    filterButtons.forEach((b,j)=>b.setAttribute('aria-pressed',String(live[j][0]===active)))
    buttons.forEach((b,j)=>{
@@ -175,6 +232,13 @@ else{
    const short=k=>k?k.slice(0,10)+'…':'—'
    row('Key hash',short(r.old_key),short(r.new_key))
    row('Registered',fmt(r.old_registration),fmt(r.new_registration))
+   $('scorePreview').hidden=!plan
+   put('scorePreview','')
+   if(plan){
+     put('scorePreview','UID '+i+' · '+r.action+' · '+(checkpoint.scores[i]??'—')+' → '+(plan.scores[i]??'—'))
+     row('Score',checkpoint.scores[i]??'—',plan.scores[i]??'—')
+     $('rows').lastElementChild.className='val'
+   }
    row('Subnet start',fmt(data.before.network_registered_at),fmt(data.after.network_registered_at))
    if(data.before.incarnation!=null||data.after.incarnation!=null)row('Incarnation',fmt(data.before.incarnation),fmt(data.after.incarnation))
    $('trace').replaceChildren()
@@ -188,15 +252,65 @@ else{
    else put('empty','Choose a UID from 0 to '+(list.length-1)+'.')
  }
  $('lookup').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
+ redraw=()=>highlight(active,selected)
  $('download').onclick=()=>{
    const head=['uid','action','reason','old_key','new_key','old_registration','new_registration','prior_uid_of_new_key','next_uid_of_old_key']
    const csv=[head.join(','),...list.map(x=>head.map(k=>x[k]??'').join(','))].join('\r\n')+'\r\n'
-   const a=document.createElement('a')
-   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
-   a.download='sn'+data.netuid+'-'+data.before.height+'-'+data.after.height+'.csv'
-   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+   save(csv,'text/csv','.csv')
  }
  highlight('All',(list.find(moved)||list.find(x=>x.action!=='keep')||list[0]).uid)
+ }
+ function save(payload,type,suffix){
+   const a=el('a','')
+   a.href=URL.createObjectURL(new Blob([payload],{type:type+';charset=utf-8'}))
+   a.download='sn'+current.netuid+'-'+current.before.height+'-'+current.after.height+suffix
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ }
+ function message(text=''){
+   put('error',text)
+   $('error').hidden=!text
+ }
+ function scores(input){
+   const candidate=input===undefined?null:replay.plan(current,input)
+   const synthetic=candidate?.synthetic
+   checkpoint=input
+   plan=candidate
+   $('clearScores').hidden=$('downloadPlan').hidden=!plan
+   $('useExample').hidden=!!plan
+   put('scoreTitle',plan?(synthetic?'Dry run · Synthetic scores':'Dry run · Local scores'):'Preview a restore')
+   put('scoreNote',plan?'Nonzero scores cleared '+plan.cleared_nonzero+' · Retired '+plan.retired_nonzero+' · Review '+plan.review_uids.length+' UIDs. Keep plans private.':'Use synthetic scores or open a checkpoint from the earlier block.')
+   redraw()
+ }
+ function reset(){
+   request++
+   message()
+   scores()
+ }
+ $('resetReport').onclick=()=>{reset();view(original)}
+ $('clearScores').onclick=reset
+ $('useExample').onclick=()=>{reset();scores(replay.example(current))}
+ $('downloadPlan').onclick=()=>{if(plan)save(JSON.stringify(plan,null,2)+'\n','application/json',plan.synthetic?'-synthetic-plan.json':'-plan.json')}
+ $('openPair').onclick=()=>$('snapshots').click()
+ $('openScores').onclick=()=>$('checkpoint').click()
+ async function openFile(input){
+   const file=input.files[0]
+   if(!file)return
+   input.value=''
+   reset()
+   const ticket=request
+   try {
+     if(file.size>4000000)throw new Error('Choose a file up to 4 MB.')
+     const bytes=await file.arrayBuffer()
+     if(ticket!==request)return
+     const obj=replay.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))
+     if(input.id==='snapshots')view(replay.compare(obj))
+     else scores(obj)
+   }catch(error){
+     if(ticket===request)message(error.message+' The current snapshot pair is unchanged.')
+   }
+ }
+ for(const key of ['snapshots','checkpoint'])$(key).onchange=e=>openFile(e.target)
+ view(original)
 }
 </script>
 </body></html>

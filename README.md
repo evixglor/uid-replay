@@ -1,17 +1,22 @@
 # UID Replay
 
-**Can this score carry over?** Inspect two Bittensor metagraphs before restoring a validator's per-UID scores. UID Replay returns a decision for each slot, traces hotkeys across positions, and exports an offline viewer, JSON and CSV.
+**Can this score carry over?** Compare two Bittensor metagraphs before restoring a validator's per-UID scores. UID Replay explains each decision, traces hotkeys across positions and builds a proposed score vector for local review.
 
-[Open the interactive example](https://evixglor.github.io/uid-replay/) · [Watch the 44-second demo](https://evixglor.github.io/uid-replay/demo.mp4) · [Download the sample](sample.json)
+[Open the interactive example](https://evixglor.github.io/uid-replay/) · [Watch the 44-second demo](https://evixglor.github.io/uid-replay/demo.mp4) · [Release notes](CHANGELOG.md) · [Tests](https://github.com/evixglor/uid-replay/actions/workflows/test.yml)
+
+**Try it in a minute.** Open the example and choose **Try example scores**. UID 11 changes from 0.3 to 0. Follow the incoming key back to UID 121, then select **Keep** to see a score carried over at UID 0. The registration records come from Finney. All example scores are synthetic.
 
 ![UID 11 and a changed registration on Bittensor Finney](preview.png)
 
 ## Try the included snapshot pair
 
+The browser version works as a standalone file. Download the source, extract the archive and open `index.html`. Use **Open snapshots** to load a different pair and **Open checkpoint** to preview earlier scores. The explorer reads the files in the tab without sending them to a server. For sensitive data use a trusted, locally reviewed copy.
+
 Python 3.10 or later. No dependencies, network access or wallet needed for the offline comparison.
 
 ```sh
 python uid_replay.py
+python uid_replay.py sample.json --checkpoint example-scores.json --plan private.json
 python uid_replay.py sample.json --html report.html --csv slots.csv --json decisions.json
 python -m unittest -v
 ```
@@ -33,6 +38,33 @@ The third row overlaps the second. These are endpoint observations across 100,00
 At UID 11, the earlier fingerprint began with `956192c42d` and the later one with `5256c51c7a`. The latter was at UID 121 in the first snapshot. Its registration block also changed from 9,389,838 to 9,655,625. Neither copying score 11 by position nor automatically moving score 121 is a safe default for registration-scoped history.
 
 No real validator scores are included. The comparison does not imply a deployed validator made an error. The same-key re-registration in the video is a synthetic regression case.
+
+## Check a saved score vector
+
+Save the scores at the **same sync point** as the earlier snapshot. The helper takes a detached copy. Keep the checkpoint in a private directory outside the repository.
+
+```python
+import json
+from pathlib import Path
+from uid_replay import load_pair, make_checkpoint, restore_plan
+
+before, after = load_pair(Path("sample.json"))
+checkpoint = make_checkpoint(before, [0.2] * before["size"])  # example only
+checkpoint["synthetic"] = True
+plan = restore_plan(before, after, checkpoint)
+assert plan["scores"][11] == 0 and plan["scores"][0] == 0.2
+assert checkpoint["scores"][11] == 0.2
+print(json.dumps(plan["review_uids"]))
+```
+
+The [example checkpoint](example-scores.json) uses `uid-replay/scores/1` and one finite number per earlier UID in order, starting at UID 0. The array length, network genesis, netuid, height and block hash must match the earlier snapshot. The check compares declared identifiers. It cannot authenticate a checkpoint or detect forged identifiers. Keep an independent record of the source.
+
+- Use `--checkpoint FILE` alone to see counts. Add `--plan NEW_FILE` or choose **Save plan** in the browser to save `uid-replay/plan/1`. The CLI refuses to replace an existing plan. Use a new filename on each run.
+- **Keep the plan private.** It contains the proposed scores, source and destination metadata, decision counts and `review_uids` for holds. The audit JSON, HTML, console summary and CSV omit the supplied scores. They still contain public chain data.
+- `cleared_nonzero` counts nonzero scores reset or held. `retired_nonzero` counts nonzero values removed when the subnet shrinks. Added slots start at zero. A plan cannot be read back as a checkpoint.
+- A rejected browser import clears the score preview and leaves the previous pair visible. **Clear** discards the scores. **Back to original** restores the embedded pair. Neither action removes saved downloads.
+
+Interchange scores use finite numbers with absolute value at most 9,007,199,254,740,991. Use integer JSON notation for block and UID fields. The browser caps integer fields at that same limit and JSON nesting at 64 levels. For larger chain counters use the Python JSON or CSV export.
 
 ## When to use it
 
@@ -105,11 +137,11 @@ A bundle is a UTF-8 JSON object with `format` set to `uid-replay/1` and two snap
 - Maximum input size is 4 MB and 4,096 slots per snapshot. Duplicate keys, gaps, count mismatches, mismatched networks and reversed heights fail validation.
 - Snapshots do not reveal every intervening event. A move means the same public key appears at different positions at the endpoints. It says nothing about a person's identity.
 - The collector trusts the archive and the documented storage layout. It does not validate substrate state proofs. Runtime changes, a pruned endpoint or an incomplete reply may prevent reproduction. In that case the bundled sample still works offline.
-- Offline tests cover the decision engine, SDK-shaped input, failure cases and CLI exports. Installing the optional dependencies enables four additional storage reader tests.
+- Offline tests cover the decision engine, checkpoint handling, SDK-shaped input, failure cases and CLI exports. Installing the optional dependencies enables four additional storage reader tests. See [Contributing](CONTRIBUTING.md) to compare both engines and run the Chrome or Edge tests.
 
 ## Project scope
 
 Built for the 2026 Bittensor Global Hackathon, Developer Tools & Infrastructure. The first users are validator and subnet maintainers who keep checkpointed scores. A team can start by attaching the CSV to one restart review, then use the exit code to flag unexpected changes in CI. The next step is to collect opt-in feedback from maintainers about reset decisions, starting with missing registration metadata.
 
-The original software is available under the [MIT license](LICENSE). The sample derives from public chain state. The watermarked walkthrough is provided for review.
+The original software is available under the [MIT license](LICENSE). The sample derives from public chain state. The browser and checkpoint features in v0.2.0 extend the original hackathon submission in the same project.
 

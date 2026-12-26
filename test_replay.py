@@ -19,16 +19,16 @@ def key(n):
 
 def pair():
     def snap(h):
-        return dict(
-            genesis=u.FINNEY,
-            netuid=1,
-            height=h,
-            block_hash="0x" + f"{h:064x}",
-            network_registered_at=1,
-            incarnation=None,
-            size=3,
-            members=[[i, key(i + 1), i + 10] for i in range(3)],
-        )
+        return {
+            "genesis": u.FINNEY,
+            "netuid": 1,
+            "height": h,
+            "block_hash": "0x" + f"{h:064x}",
+            "network_registered_at": 1,
+            "incarnation": None,
+            "size": 3,
+            "members": [[i, key(i + 1), i + 10] for i in range(3)],
+        }
 
     return snap(100), snap(200)
 
@@ -182,7 +182,7 @@ class InterfaceTests(unittest.TestCase):
                 folder / p for p in ("in.json", "out.json", "report.html", "table.csv")
             ]
             bundle.write_text(
-                json.dumps(dict(format=u.FORMAT, before=a, after=b)), encoding="utf-8"
+                json.dumps({"format": u.FORMAT, "before": a, "after": b}), encoding="utf-8"
             )
             self.assertEqual(u.main([str(bundle), "--check"]), 0)
             self.assertEqual(u.main([str(bundle), "--html", str(bundle)]), 2)

@@ -53,7 +53,7 @@ class StorageTests(unittest.TestCase):
                 if len(batch) == 3
                 else ["0x" + "ab" * 32, "0x4200000000000000"]
             )
-            return [dict(block=h, changes=list(zip(batch, vals, strict=True)))]
+            return [{"block": h, "changes": list(zip(batch, vals, strict=True))}]
 
         reader = capture.Reader(None)
         reader.rpc = read

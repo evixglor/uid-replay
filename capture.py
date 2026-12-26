@@ -5,8 +5,9 @@ import json
 from pathlib import Path
 
 import xxhash
-from uid_replay import FINNEY, FORMAT, fingerprint, validate
 from websockets.sync.client import connect
+
+from uid_replay import FINNEY, FORMAT, fingerprint, validate
 
 ARCHIVE = "wss://archive.chain.opentensor.ai:443"
 
@@ -40,7 +41,9 @@ class Reader:
 
     def rpc(self, method, *params):
         self.seq += 1
-        self.socket.send(json.dumps(dict(id=self.seq, jsonrpc="2.0", method=method, params=params)))
+        self.socket.send(
+            json.dumps({"id": self.seq, "jsonrpc": "2.0", "method": method, "params": params})
+        )
         reply = json.loads(self.socket.recv(timeout=30))
         if reply.get("id") != self.seq:
             raise RuntimeError("RPC response ID does not match request")
@@ -86,16 +89,16 @@ class Reader:
                 raise ValueError(f"Unexpected hotkey at UID {uid}. Refusing a partial snapshot.")
             members.append([uid, fingerprint(hotkey), number(registered, 8)])
         return validate(
-            dict(
-                genesis=FINNEY,
-                netuid=subnet,
-                height=height,
-                block_hash=block_hash,
-                network_registered_at=number(started, 8),
-                incarnation=number(incarnation, 8),
-                size=n,
-                members=members,
-            )
+            {
+                "genesis": FINNEY,
+                "netuid": subnet,
+                "height": height,
+                "block_hash": block_hash,
+                "network_registered_at": number(started, 8),
+                "incarnation": number(incarnation, 8),
+                "size": n,
+                "members": members,
+            }
         )
 
 
