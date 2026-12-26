@@ -265,6 +265,16 @@ test('Chirio counts public actions after consent and stops before local file use
     p.on('pageerror',e=>errors.push(e.message))
     const id=s=>p.locator('#'+s), click=s=>id(s).click()
     const settle=()=>p.waitForLoadState('networkidle')
+    // A previous navigation can already be idle while keepalive POSTs are in
+    // flight. Arm listeners before the action and wait for the intercepted replies.
+    async function expectEvents(tab,names,action) {
+      const replies=names.map(name=>tab.waitForResponse(res=>{
+        if(res.url()!==collect || res.status()!==204)return false
+        const event=res.request().postDataJSON()
+        return (event.name ?? event.type)===name
+      }))
+      await Promise.all([...replies,action()])
+    }
     const count=name=>hits.filter(x=>x.body.name===name).length
     const visits=()=>hits.filter(x=>x.body.type==='pageview')
     await p.goto(origin+'?private=SECRET#sn79')
@@ -277,23 +287,24 @@ test('Chirio counts public actions after consent and stops before local file use
     await settle()
     assert.equal(hits.length,0)
     await click('statsToggle')
-    await click('allowStats')
-    await settle()
+    await expectEvents(p,['pageview'],()=>click('allowStats'))
     assert.equal(visits().length,1)
     assert.equal(count('active_day'),0)
-    await p.getByRole('link',{name:'SN13',exact:true}).click()
+    await expectEvents(p,['active_day','saved_sn13'],()=>p.getByRole('link',{name:'SN13',exact:true}).click())
     assert.equal(await id('subnet').inputValue(),'13')
     await id('windowSize').selectOption('600')
     for (response of ['bad','stall','ok','ok']){
-      await click('refresh')
+      const events=response==='ok'?['analysis_ok','live_sn13']:[]
+      if(events.length && !count('analysis_day'))events.push('analysis_day')
+      await expectEvents(p,events,()=>click('refresh'))
       if(response==='stall')await click('cancelRead')
       await id('refresh').waitFor({state:'visible'})
     }
-    for(const action of ['download','savePair']){
-      await Promise.all([p.waitForEvent('download'),click(action)])
+    for(const [action,event] of [['download','export_csv'],['savePair','export_pair']]){
+      await expectEvents(p,[event],()=>Promise.all([p.waitForEvent('download'),click(action)]))
     }
-    await click('compare')
-    await Promise.all([p.waitForEvent('download'),click('studyCsv')])
+    await expectEvents(p,['study_open'],()=>click('compare'))
+    await expectEvents(p,['export_study'],()=>Promise.all([p.waitForEvent('download'),click('studyCsv')]))
     await settle()
     assert.equal(count('analysis_ok'),2)
     assert.equal(count('analysis_day'),1)
@@ -304,9 +315,9 @@ test('Chirio counts public actions after consent and stops before local file use
     for(const name of ['export_csv','export_pair','export_study'])assert.equal(count(name),1)
     assert.equal(count('study_open'),1)
     assert.equal(hits.length,12)
-    await p.goto(origin+'?secret=SECRET',{referer:'https://github.com/x/y?q=SECRET'})
-    await id('subnet').press('Home')
-    await p.locator('#grid .slot').nth(7).click()
+    await expectEvents(p,['pageview'],()=>p.goto(origin+'?secret=SECRET',{referer:'https://github.com/x/y?q=SECRET'}))
+    await expectEvents(p,['saved_sn1'],()=>id('subnet').press('Home'))
+    await expectEvents(p,['inspect_public'],()=>p.locator('#grid .slot').nth(7).click())
     await p.locator('#grid .slot').nth(10).click()
     await settle()
     assert.equal(count('active_day'),1)
@@ -335,7 +346,7 @@ test('Chirio counts public actions after consent and stops before local file use
     await click('compare')
     await settle()
     assert.equal(hits.length,n)
-    await p.goto(origin+'index.html')
+    await expectEvents(p,['pageview'],()=>p.goto(origin+'index.html'))
     await settle()
     assert.equal(visits().length,3)
     await click('statsToggle')
@@ -363,9 +374,9 @@ test('Chirio counts public actions after consent and stops before local file use
     const disabled=await ctx.newPage()
     await disabled.addInitScript(()=>Object.defineProperty(window,'localStorage',{get:()=>{throw new Error('Storage disabled')}}))
     await disabled.goto(origin)
-    await disabled.locator('#allowStats').click()
-    await disabled.locator('#subnet').press('Home')
-    await disabled.locator('#subnet').press('ArrowDown')
+    await expectEvents(disabled,['pageview'],()=>disabled.locator('#allowStats').click())
+    await expectEvents(disabled,['active_day','saved_sn1'],()=>disabled.locator('#subnet').press('Home'))
+    await expectEvents(disabled,['saved_sn3'],()=>disabled.locator('#subnet').press('ArrowDown'))
     await disabled.waitForLoadState('networkidle')
     assert.equal(count('active_day'),2)
     await disabled.locator('#snapshots').setInputFiles(path.resolve(__dirname,'sample.json'))
